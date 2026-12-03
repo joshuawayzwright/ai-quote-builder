@@ -46,6 +46,13 @@ test('invalid lines are reported and excluded; empty rows are ignored', () => {
   assert.match(t.errors[1], /Line 3: add a description/);
 });
 
+test('a blank price asks for a price instead of saying it must be 0 or more', () => {
+  const t = Q.computeQuote([{ description: 'Labour', qty: 1, unitPrice: '' }]);
+  assert.deepEqual(t.errors, ['Line 1: enter a unit price.']);
+  const n = Q.computeQuote([{ description: 'Labour', qty: 1, unitPrice: -5 }]);
+  assert.deepEqual(n.errors, ['Line 1: price must be 0 or more.']);
+});
+
 test('asks for at least one item when nothing is entered', () => {
   assert.deepEqual(Q.computeQuote([]).errors, ['Add at least one line item.']);
 });

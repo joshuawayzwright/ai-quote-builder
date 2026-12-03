@@ -40,6 +40,7 @@
   }
 
   var current = { text: '', prompt: '' };
+  var touched = false;
 
   function render() {
     var d = readDetails();
@@ -48,7 +49,8 @@
     $('s-gst').textContent = Q.formatAUD(totals.gstCents);
     $('s-total').textContent = Q.formatAUD(totals.totalCents);
     $('s-dep').textContent = Q.formatAUD(totals.depositCents);
-    $('errors').textContent = totals.errors.join(' ');
+    // Don't greet a brand-new quote with errors: show them once the user starts editing.
+    $('errors').textContent = touched ? totals.errors.join(' ') : '';
     current.text = Q.buildQuoteText(d, totals);
     current.prompt = Q.buildAiPrompt(d, totals);
     $('output').textContent = current.text;
@@ -77,8 +79,8 @@
   $('quoteDate').value = new Date().toISOString().slice(0, 10);
   addItem({ description: 'Labour', qty: 1 });
   $('add-item').addEventListener('click', function () { addItem(); render(); itemsEl.lastChild.querySelector('input').focus(); });
-  $('quote-form').addEventListener('input', render);
-  $('quote-form').addEventListener('change', render);
+  $('quote-form').addEventListener('input', function () { touched = true; render(); });
+  $('quote-form').addEventListener('change', function () { touched = true; render(); });
   $('quote-form').addEventListener('submit', function (e) { e.preventDefault(); });
   $('copy').addEventListener('click', function () { copy(current.text, 'Quote copied.'); });
   $('copy-ai').addEventListener('click', function () { copy(current.prompt, 'AI prompt copied. Paste it into your AI assistant.'); });
