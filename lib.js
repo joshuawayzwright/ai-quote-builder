@@ -48,7 +48,9 @@
       if (!description && !item.unitPrice && !item.qty) return; // ignore fully empty rows
       if (!description) errors.push(label + ': add a description.');
       if (!isFinite(qty) || qty <= 0) errors.push(label + ': quantity must be more than 0.');
-      if (!isFinite(unitCents) || unitCents < 0) errors.push(label + ': price must be 0 or more.');
+      var priceBlank = item.unitPrice === undefined || item.unitPrice === null || String(item.unitPrice).trim() === '';
+      if (priceBlank) errors.push(label + ': enter a unit price.');
+      else if (!isFinite(unitCents) || unitCents < 0) errors.push(label + ': price must be 0 or more.');
       if (description && isFinite(qty) && qty > 0 && isFinite(unitCents) && unitCents >= 0) {
         lines.push({ description: description, qty: qty, unitCents: unitCents, totalCents: Math.round(qty * unitCents) });
       }
